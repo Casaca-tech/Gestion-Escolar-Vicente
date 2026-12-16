@@ -6,7 +6,7 @@
 <div class="card">
     <div class="card-head">
         <h1>{{ titulo }}</h1>
-        <a class="btn btn-primary" href="{% url entidad|add:'_create' %}">+ Nuevo {{ singular }}</a>
+        {% if puede_crear %}<a class="btn btn-primary" href="{% url entidad|add:'_create' %}">+ Nuevo {{ singular }}</a>{% endif %}
     </div>
 
     <div class="tabla-wrap">
@@ -26,13 +26,13 @@
                 <td>
                     <div class="acciones">
                         <a class="btn btn-info" href="{% url entidad|add:'_detail' obj.pk %}">Ver</a>
-                        <a class="btn btn-warning" href="{% url entidad|add:'_update' obj.pk %}">Editar</a>
-                        <a class="btn btn-danger" href="{% url entidad|add:'_delete' obj.pk %}">Eliminar</a>
+                        {% if puede_editar %}<a class="btn btn-warning" href="{% url entidad|add:'_update' obj.pk %}">Editar</a>{% endif %}
+                        {% if puede_eliminar %}<a class="btn btn-danger" href="{% url entidad|add:'_delete' obj.pk %}">Eliminar</a>{% endif %}
                     </div>
                 </td>
             </tr>
             {% empty %}
-            <tr><td colspan="99" class="vacio">No hay registros. Cree el primero con el botón "Nuevo".</td></tr>
+            <tr><td colspan="99" class="vacio">No hay registros.{% if puede_crear %} Cree el primero con el botón "Nuevo".{% endif %}</td></tr>
             {% endfor %}
         </tbody>
     </table>

@@ -1,3 +1,4 @@
+from django.contrib.auth.hashers import make_password
 from rest_framework import serializers
 
 from .models import (
@@ -16,6 +17,12 @@ class UsuarioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = ('__all__')
+        # La contraseña nunca se devuelve en las respuestas de la API
+        extra_kwargs = {'contrasenia': {'write_only': True}}
+
+    def validate_contrasenia(self, valor):
+        # Se guarda siempre cifrada (igual que en el formulario web)
+        return make_password(valor)
 
 
 class RecursoSerializer(serializers.ModelSerializer):

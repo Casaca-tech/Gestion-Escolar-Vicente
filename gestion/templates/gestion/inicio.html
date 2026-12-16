@@ -25,6 +25,10 @@
         {% endfor %}
     </div>
 
+    {% if not user.is_authenticated %}
+    <p style="margin-bottom: 20px;"><a href="{% url 'login' %}" style="background:#2d3748; color:white; padding:12px 30px; border-radius:50px; text-decoration:none; font-weight:600;">🔐 Iniciar sesión</a></p>
+    {% endif %}
+
     <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 30px;">
         {% for nombre, url in modulos %}
             <a href="{% url url %}" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 22px; border-radius: 50px; text-decoration: none; font-weight: 600; font-size: 0.95em;">{{ nombre }}</a>

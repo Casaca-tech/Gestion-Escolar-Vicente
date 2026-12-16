@@ -5,6 +5,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # ============================================================
 # SEGURIDAD
+# Ningún secreto va en el código: todo se lee desde el archivo .env
+# (que NO se sube a GitHub). Ver .env.example como plantilla.
 # ============================================================
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
@@ -21,6 +23,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_yasg',          # Documentación Swagger / ReDoc
     'gestion',
 ]
 
@@ -79,6 +82,71 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
+
+# ============================================================
+# AUTENTICACIÓN Y SESIONES (Evaluación 4)
+# ============================================================
+# Rutas del flujo de login / logout (nombres definidos en drf/urls.py)
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'inicio'
+LOGOUT_REDIRECT_URL = 'inicio'
+
+# Sesiones guardadas en la base de datos (tabla django_session)
+SESSION_ENGINE = 'django.contrib.sessions.backends.db'
+SESSION_COOKIE_NAME = 'gestion_sessionid'
+SESSION_COOKIE_AGE = 60 * 30            # la sesión dura 30 minutos...
+SESSION_SAVE_EVERY_REQUEST = True       # ...de INACTIVIDAD (se renueva en cada petición)
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True  # se cierra al cerrar el navegador
+SESSION_COOKIE_HTTPONLY = True          # JavaScript no puede leer la cookie
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+# ============================================================
+# API REST: autenticación por sesión + permisos de Django
+# ============================================================
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'gestion.permissions.PermisosDeModelo',
+    ],
+}
+
+# ============================================================
+# DOCUMENTACIÓN: drf-yasg (Swagger / ReDoc)
+# ============================================================
+SWAGGER_SETTINGS = {
+    'USE_SESSION_AUTH': True,                 # muestra Login/Logout en Swagger
+    'LOGIN_URL': '/login/',
+    'LOGOUT_URL': '/logout/',
+    'DEFAULT_AUTO_SCHEMA_CLASS': 'gestion.swagger.EtiquetaPorRecurso',
+    'SECURITY_DEFINITIONS': None,             # la sesión de Django se usa vía cookie
+    'DOC_EXPANSION': 'list',
+    'OPERATIONS_SORTER': 'alpha',
+    'TAGS_SORTER': 'alpha',
+}
+REDOC_SETTINGS = {
+    'EXPAND_RESPONSES': '200,201',
+    'HIDE_HOSTNAME': False,
+}
+
+# ============================================================
+# REGISTRO (LOGGING) -> visible en la consola de runserver
+# ============================================================
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'simple': {'format': '[{asctime}] {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'consola': {'class': 'logging.StreamHandler', 'formatter': 'simple'},
+    },
+    'loggers': {
+        'gestion.seguridad': {'handlers': ['consola'], 'level': 'INFO', 'propagate': False},
+    },
+}
 
 # ============================================================
 # INTERNACIONALIZACIÓN

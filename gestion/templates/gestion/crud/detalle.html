@@ -16,8 +16,8 @@
     </dl>
 
     <div class="acciones">
-        <a class="btn btn-warning" href="{% url entidad|add:'_update' object.pk %}">Editar</a>
-        <a class="btn btn-danger" href="{% url entidad|add:'_delete' object.pk %}">Eliminar</a>
+        {% if puede_editar %}<a class="btn btn-warning" href="{% url entidad|add:'_update' object.pk %}">Editar</a>{% endif %}
+        {% if puede_eliminar %}<a class="btn btn-danger" href="{% url entidad|add:'_delete' object.pk %}">Eliminar</a>{% endif %}
         <a class="btn btn-secondary" href="{% url entidad|add:'_list' %}">← Volver a {{ titulo }}</a>
     </div>
 </div>
